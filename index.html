@@ -198,6 +198,18 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;ma
  nav.open{display:flex}
  form{grid-template-columns:1fr;padding:22px}section{padding:56px 0}.top{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* sample preview timer */
+html.demo-lock,html.demo-lock body{overflow:hidden!important;height:100%;touch-action:none}
+.demo-pill{position:fixed;top:calc(80px + env(safe-area-inset-top,0px));right:14px;z-index:55;display:inline-flex;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 20px var(--shadow);font:500 .72rem/1.2 Poppins,sans-serif;letter-spacing:.01em;backdrop-filter:blur(10px);pointer-events:none;white-space:nowrap}
+.demo-pill b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--red)}
+.demo-ov{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top,0px)) 18px max(20px,env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 78%,rgba(40,5,15,.55));backdrop-filter:blur(10px)}
+.demo-card{width:100%;max-width:420px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:28px 28px 28px 8px;padding:28px 22px 24px;text-align:center;box-shadow:0 24px 50px var(--shadow)}
+.demo-card h2{font:700 clamp(1.55rem,5vw,2rem) 'Playfair Display',Georgia,serif;margin:0 0 12px}
+.demo-card p{margin:0 0 20px;color:var(--muted);font-size:.92rem;line-height:1.55}
+.demo-card .btn{width:100%}
+.demo-card .demo-visit{display:inline-block;margin-top:14px;color:var(--muted);font-size:.82rem;text-decoration:underline;text-underline-offset:3px}
+.demo-card .demo-visit:hover{color:var(--red)}
+@media(max-width:760px){.demo-pill{top:calc(76px + env(safe-area-inset-top,0px));right:12px;font-size:.68rem;padding:6px 11px}.demo-card{padding:24px 18px 20px;border-radius:24px 24px 24px 6px}}
 </style>
 </head>
 <body>
@@ -289,6 +301,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;ma
 <div class="lb" id="lb"><button class="p">‹</button><img alt=""><button class="n">›</button><button class="x">✕</button></div>
 
 <script>
+const DEMO_TIMER_ENABLED = true;
 /* ====== EDIT HERE: contact + cloud settings. Prices/categories/photos are managed from the Admin dashboard ====== */
 const PHONE="256785079541",CLOUD="lgjllewt",PRESET="frecary",SALT="rb|Kampala",HASH="1634a8e280977aa6c59b933fbb1d3a66c30006a7c5939b95426fcaa6c86775c5";
 const C="https://res.cloudinary.com/lgjllewt/image/upload/",U=x=>C+x;
@@ -488,6 +501,46 @@ $("#lf").addEventListener("submit",e=>{e.preventDefault();const lm=$("#lm"),now=
  if(now<lockT){lm.textContent=`Too many attempts. Try again in ${Math.ceil((lockT-now)/1000)}s.`;return}
  if(sha256(SALT+pw.value)===HASH){tries=0;try{sessionStorage.setItem("rb_auth","1")}catch(x){}LG.hidden=true;pw.value="";openAd()}
  else{tries++;pw.select();if(tries>=5){lockT=now+60000;tries=0;lm.textContent="Too many attempts. Locked for 60 seconds."}else lm.textContent=`Wrong password. ${5-tries} attempt${5-tries===1?"":"s"} left.`}});
+
+/* sample preview timer — set DEMO_TIMER_ENABLED to false after the client pays */
+(function(){
+ if(!DEMO_TIMER_ENABLED)return;
+ const KEY="reshan_cakes_demo_preview_started_at",LIMIT=180000;
+ const WA="https://wa.me/256726978988?text=Hello%20Freca%20E-Services%2C%20I%20would%20like%20to%20activate%20the%20Reshan%20Cakes%20website";
+ const PROFILE="https://frecae-services.github.io/Profile/";
+ const read=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+ const write=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+ let start=Number(read());
+ if(!start||start>Date.now()+5000){start=Date.now();write(String(start))}
+ const left=()=>Math.max(0,LIMIT-(Date.now()-start));
+ const fmt=ms=>{const s=Math.ceil(ms/1000),m=Math.floor(s/60),r=s%60;return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0")};
+ const pill=document.createElement("div");
+ pill.className="demo-pill";
+ pill.setAttribute("role","status");
+ pill.innerHTML='Sample preview · <b>03:00</b>';
+ document.body.appendChild(pill);
+ const tick=()=>{
+  const ms=left();
+  if(ms<=0){end();return}
+  pill.querySelector("b").textContent=fmt(ms);
+ };
+ const end=()=>{
+  clearInterval(timer);
+  pill.remove();
+  document.documentElement.classList.add("demo-lock");
+  if(document.getElementById("demoOv"))return;
+  const ov=document.createElement("div");
+  ov.id="demoOv";
+  ov.className="demo-ov";
+  ov.setAttribute("role","dialog");
+  ov.setAttribute("aria-modal","true");
+  ov.setAttribute("aria-labelledby","demoTitle");
+  ov.innerHTML='<div class="demo-card"><h2 id="demoTitle">Sample Preview Ended</h2><p>This is a sample preview built by <strong>Freca E-Services</strong>. To remove the preview timer and activate the live shop, contact Freca E-Services on WhatsApp.</p><a class="btn btn-wa" href="'+WA+'" target="_blank" rel="noopener">Activate on WhatsApp</a><a class="demo-visit" href="'+PROFILE+'" target="_blank" rel="noopener">Visit Freca E-Services</a></div>';
+  document.body.appendChild(ov);
+ };
+ const timer=setInterval(tick,250);
+ tick();
+})();
 
 </script>
 </body>
